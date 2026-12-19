@@ -1,3 +1,5 @@
+import pandas as pd
+import altair as alt
 import streamlit as st
 from datetime import date
 
@@ -100,6 +102,25 @@ with tab2:
         st.info("No expense found.")
     else:
         st.dataframe(expenses, use_container_width=True)
+
+        category_totals = {}
+        for i in expenses:
+            cat = i["category"]
+            if cat in category_totals:
+                category_totals[cat] += i["amount"]
+            else:
+                category_totals[cat] = i["amount"]
+
+        st.subheader("Category-wise Spending")
+        chart_data = pd.DataFrame(
+            list(category_totals.items()),
+            columns=["Category", "Amount"]
+        )
+        chart = alt.Chart(chart_data).mark_bar().encode(
+            x="Category",
+            y="Amount"
+        )
+        st.altair_chart(chart, use_container_width=True)
 
 with tab3:
     st.subheader("Category-wise Total")
