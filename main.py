@@ -1,7 +1,7 @@
 def save_expenses(expense):
     with open("expenses.txt","w") as file:
         for i in expense:
-            file.write(f"{i["item"]},{i["amount"]}\n")
+            file.write(f"{i['item']},{i['category']},{i['amount']}\n")
 
 def load_expenses():
     loaded_data=[]
@@ -9,7 +9,7 @@ def load_expenses():
         with open("expenses.txt","r") as file:
             for line in file:
                 parts=line.strip().split(",")
-                entry={"item":parts[0],"amount":float(parts[1])}
+                entry={"item":parts[0],"category":parts[1],"amount":float(parts[2])}
                 loaded_data.append(entry)
             
     except FileNotFoundError:
@@ -18,9 +18,14 @@ def load_expenses():
     return loaded_data
 
 def add_expense(expense):
+    category=input("Enter category (e.g., Food, Travel, Study): ")
     item=input("Enter the name of expense: ")
-    amount=float(input("Enter Amount: "))
-    entry={"item":item,"amount":amount}
+    try:
+        amount = float(input("Enter Amount: "))
+    except ValueError:
+        print("Invalid amount! Please enter a number.")
+        return
+    entry={"item":item,"category":category,"amount":amount}
     expense.append(entry)
     save_expenses(expense)
 
@@ -30,7 +35,7 @@ def view_expense(expense):
 
     else:
         for i in expense:
-            print(i["item"],"- Rs.",i["amount"])
+            print(f"{i['item']} ({i['category']}) - Rs. {i['amount']}")
 
 def view_total(expense):
     total=0
